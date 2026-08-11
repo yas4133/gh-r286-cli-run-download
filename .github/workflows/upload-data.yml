@@ -1,0 +1,27 @@
+name: GH-R286 data artifact producer
+
+on:
+  push:
+    branches:
+      - attacker-artifact
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out attacker branch
+        uses: actions/checkout@v6
+      - name: Record data-only payload properties
+        run: |
+          test -f payload/link/authorized_keys
+          test ! -x payload/link/authorized_keys
+          sha256sum payload/link/authorized_keys
+      - name: Upload data-only artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: gh-r286-data
+          path: payload
+          if-no-files-found: error
